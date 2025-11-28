@@ -1,0 +1,99 @@
+{
+  "practices": [
+    {
+      "topic": "architecture",
+      "title": "iOS Architecture Best Practices",
+      "description": "Modern architectural patterns for building robust and maintainable iOS applications.",
+      "items": [
+        {
+          "title": "MVVM Architecture",
+          "content": "Model-View-ViewModel (MVVM) is a design pattern that separates the user interface from the business logic. In SwiftUI, the view model is typically an `ObservableObject` that exposes properties to the view using `@Published` wrappers.",
+          "codeExample": "class WeatherViewModel: ObservableObject {\n  @Published var temperature: Double = 25.0\n  @Published var condition: String = \"Sunny\"\n\n  private var weatherService: WeatherService\n\n  init(weatherService: WeatherService) {\n    self.weatherService = weatherService\n    fetchWeather()\n  }\n\n  func fetchWeather() {\n    weatherService.fetchWeatherData {\n      // update properties\n    }\n  }\n}"
+        },
+        {
+          "title": "Dependency Injection",
+          "content": "Dependency Injection (DI) is a technique where an object receives other objects that it depends on. This promotes loose coupling and makes code more testable. In Swift, DI can be achieved through initializers, properties, or dedicated DI containers.",
+          "codeExample": "let weatherService = WeatherServiceImpl()\nlet viewModel = WeatherViewModel(weatherService: weatherService)\nlet weatherView = WeatherView(viewModel: viewModel)"
+        }
+      ]
+    },
+    {
+      "topic": "networking",
+      "title": "Networking Best Practices",
+      "description": "Guidelines for efficient and reliable networking in iOS apps.",
+      "items": [
+        {
+          "title": "Using async/await",
+          "content": "Swift's modern concurrency features with `async/await` simplify asynchronous code, making it easier to read and write. Use `URLSession` with `async/await` for network requests.",
+          "codeExample": "func fetch<T: Decodable>(_ url: URL) async throws -> T {\n  let (data, _) = try await URLSession.shared.data(from: url)\n  let decodedData = try JSONDecoder().decode(T.self, from: data)\n  return decodedData\n}"
+        }
+      ]
+    },
+    {
+      "topic": "accessibility",
+      "title": "iOS Accessibility Best Practices",
+      "description": "Guidelines for making your iOS apps usable by everyone, including people with disabilities.",
+      "items": [
+        {
+          "title": "VoiceOver",
+          "content": "VoiceOver is a screen reader that allows users with visual impairments to interact with your app. Provide meaningful labels and hints for all UI elements to ensure a good VoiceOver experience.",
+          "codeExample": "Button(action: {\n    // Action to perform\n}) {\n    Image(systemName: \"heart.fill\")\n}\n.accessibilityLabel(\"Favorite\")\n.accessibilityHint(\"Double-tap to add to favorites\")"
+        },
+        {
+          "title": "Dynamic Type",
+          "content": "Dynamic Type allows users to customize the size of text across the system. Use built-in text styles like .headline, .body, and .caption to support Dynamic Type in your app.",
+          "codeExample": "Text(\"This is a headline\")\n    .font(.headline)"
+        }
+      ]
+    },
+    {
+      "topic": "app-store-submission",
+      "title": "App Store Submission Best Practices",
+      "description": "A checklist of best practices to follow when submitting your app to the App Store.",
+      "items": [
+        {
+          "title": "Pre-Submission Preparation",
+          "content": "Before submitting, ensure your Apple Developer Program membership is active. Thoroughly review the App Store Review Guidelines to avoid common rejections. Create all necessary certificates, identifiers, and profiles. Rigorously test your app for bugs and crashes, and use TestFlight for beta testing.",
+          "codeExample": "N/A"
+        },
+        {
+          "title": "Product Page Metadata",
+          "content": "Your App Store product page is crucial for attracting users. Prepare a high-quality app icon (1024x1024 pixels), compelling screenshots and app previews (videos). Write a clear and concise description, and choose relevant keywords to improve searchability. A privacy policy URL is required if your app collects user data.",
+          "codeExample": "N/A"
+        },
+        {
+          "title": "Final Review and Submission",
+          "content": "In App Store Connect, select your build and provide any necessary information for the review team, such as demo account credentials or notes about non-obvious features. After answering compliance questions, you can submit your app for review. Monitor the status in App Store Connect and be prepared to address any rejections.",
+          "codeExample": "N/A"
+        }
+      ]
+    },
+    {
+      "topic": "swift-concurrency",
+      "title": "Swift Concurrency Best Practices",
+      "description": "A guide to using Swift's modern concurrency features like async/await and actors.",
+      "items": [
+        {
+          "title": "Async/Await",
+          "content": "Use `async/await` to write asynchronous code that reads like synchronous code. This makes your code more readable, maintainable, and easier to debug. It also allows for natural error handling with `try/catch`.",
+          "codeExample": "func fetchData() async throws -> Data {\n    let (data, _) = try await URLSession.shared.data(from: URL(string: \"https://api.example.com/data\")!)\n    return data\n}"
+        },
+        {
+          "title": "Structured Concurrency",
+          "content": "Use `TaskGroup` for a dynamic number of concurrent tasks, and `async let` for a fixed number. Structured concurrency ensures that all tasks are completed before their parent scope exits, preventing resource leaks.",
+          "codeExample": "func fetchPrimaryAndSecondaryData() async throws -> (Data, Data) {\n    async let primaryData = fetchData(from: \"https://api.example.com/primary\")\n    async let secondaryData = fetchData(from: \"https://api.example.com/secondary\")\n\n    return try await (primaryData, secondaryData)\n}"
+        },
+        {
+          "title": "Actors",
+          "content": "Actors are a reference type that protects their state from concurrent access. Use actors to encapsulate and protect shared mutable state to prevent data races. All interactions with an actor from the outside must use `await`.",
+          "codeExample": "actor TemperatureLogger {\n    private var measurements: [Int] = []\n\n    func log(temperature: Int) {\n        measurements.append(temperature)\n    }\n\n    func getAverage() -> Double {\n        guard !measurements.isEmpty else { return 0.0 }\n        let sum = measurements.reduce(0, +)\n        return Double(sum) / Double(measurements.count)\n    }\n}"
+        },
+        {
+          "title": "@MainActor",
+          "content": "The `@MainActor` attribute is a global actor that ensures a function or property is always accessed on the main thread. Use it to mark entire classes or individual methods that interact with the UI to prevent UI-related data races.",
+          "codeExample": "@MainActor\nclass MyViewController: UIViewController {\n    func updateUI(with data: String) {\n        // This code is guaranteed to run on the main thread\n    }\n}"
+        }
+      ]
+    }
+  ]
+}

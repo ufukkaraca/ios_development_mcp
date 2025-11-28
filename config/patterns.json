@@ -1,0 +1,40 @@
+{
+  "patterns": [
+    {
+      "id": "mvvm",
+      "title": "MVVM Pattern with SwiftUI",
+      "description": "A complete implementation of the MVVM (Model-View-ViewModel) pattern for a SwiftUI application.",
+      "category": "Architecture",
+      "useCase": "Building data-driven screens with a clear separation of concerns.",
+      "code": "import SwiftUI\n\n// Model\nstruct User: Identifiable {\n    let id = UUID()\n    let name: String\n}\n\n// ViewModel\nclass UserViewModel: ObservableObject {\n    @Published var users: [User] = []\n\n    func fetchUsers() {\n        // Simulating a network request\n        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {\n            self.users = [\n                User(name: \"Alice\"),\n                User(name: \"Bob\"),\n                User(name: \"Charlie\")\n            ]\n        }\n    }\n}\n\n// View\nstruct UserView: View {\n    @StateObject private var viewModel = UserViewModel()\n\n    var body: some View {\n        NavigationView {\n            List(viewModel.users) { user in\n                Text(user.name)\n            }\n            .navigationTitle(\"Users\")\n            .onAppear {\n                viewModel.fetchUsers()\n            }\n        }\n    }\n}",
+      "explanation": "This example demonstrates the MVVM pattern in SwiftUI. The `User` struct is the Model. The `UserViewModel` is the ViewModel, which is an `ObservableObject` that holds the state (`users`) and business logic (`fetchUsers`). The `UserView` is the View, which observes the ViewModel and updates its UI accordingly."
+    },
+    {
+      "id": "combine-networking",
+      "title": "Combine-based Networking",
+      "description": "A networking layer implementation using Apple's Combine framework for handling asynchronous events.",
+      "category": "Networking",
+      "useCase": "Managing complex asynchronous data flows from network requests.",
+      "code": "import Combine\nimport Foundation\n\nstruct Post: Codable, Identifiable {\n    let id: Int\n    let title: String\n}\n\nclass NetworkingManager {\n    static func fetchPosts() -> AnyPublisher<[Post], Error> {\n        guard let url = URL(string: \"https://jsonplaceholder.typicode.com/posts\") else {\n            return Fail(error: URLError(.badURL)).eraseToAnyPublisher()\n        }\n\n        return URLSession.shared.dataTaskPublisher(for: url)\n            .map(\\.data)\n            .decode(type: [Post].self, decoder: JSONDecoder())\n            .receive(on: DispatchQueue.main)\n            .eraseToAnyPublisher()\n    }\n}",
+      "explanation": "This pattern uses Combine's `dataTaskPublisher` to create a publisher that emits data from a URL request. The data is then decoded into an array of `Post` objects and delivered on the main thread."
+    },
+    {
+      "id": "singleton",
+      "title": "Singleton Pattern",
+      "description": "Ensures that a class has only one instance and provides a global point of access to it.",
+      "category": "Creational",
+      "useCase": "Managing a shared resource, such as a network connection, database, or application-wide settings, where exactly one object is needed to coordinate actions across the system.",
+      "code": "class YourManager {\n\n    // The static constant that holds the single instance.\n    static let shared = YourManager()\n\n    // The private initializer prevents creating new instances from outside the class.\n    private init() {\n        // Optional: Perform any setup here, like loading configuration.\n        print(\"YourManager has been initialized.\")\n    }\n\n    // Example property\n    var someData = \"Initial Data\"\n\n    // Example method\n    func doSomething() {\n        print(\"Doing something with \\\(someData)\")\n    }\n}\n\n// Usage:\n// YourManager.shared.doSomething()",
+      "explanation": "The Singleton pattern is implemented by creating a class with a private initializer and a static constant property (usually named `shared`) that holds the single instance of the class. The private initializer prevents the creation of other instances, while the static property provides a global access point. In Swift, the initialization of the static property is thread-safe by default."
+    },
+    {
+      "id": "delegate",
+      "title": "Delegate Pattern",
+      "description": "Allows one object to hand off some of its responsibilities to an instance of another class.",
+      "category": "Behavioral",
+      "useCase": "Passing data back from a secondary screen to a primary screen, or for customizing the behavior of a reusable component.",
+      "code": "// 1. Define the Delegate Protocol\nprotocol DataPassingDelegate: AnyObject {\n    func didFinishPassingData(data: String)\n}\n\n// The delegating object\nclass SecondViewController: UIViewController {\n    weak var delegate: DataPassingDelegate?\n\n    func done() {\n        // 3. Call the delegate method\n        delegate?.didFinishPassingData(data: \"Hello from the second screen!\")\n    }\n}\n\n// The delegate\nclass FirstViewController: UIViewController, DataPassingDelegate {\n    func setup() {\n        let secondVC = SecondViewController()\n        secondVC.delegate = self\n    }\n\n    func didFinishPassingData(data: String) {\n        print(\"Received data: \\\(data)\")\n    }\n}",
+      "explanation": "The Delegate pattern involves a delegating object, a delegate protocol, and a delegate. The delegating object holds a weak reference to the delegate. The delegate protocol defines the methods that the delegate must implement. The delegate is an object that conforms to the protocol and performs tasks on behalf of the delegating object. This pattern is widely used in iOS development for communication between objects in a decoupled way."
+    }
+  ]
+}
